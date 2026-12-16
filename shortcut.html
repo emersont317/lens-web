@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0B0D"><title>Send to Lens</title><link rel="stylesheet" href="app.css?v=6">
+<style>.doc{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 40px);line-height:1.55;color:var(--t2);font-size:16px}
+.doc h1{font-size:40px;color:var(--t1);line-height:1.05;margin:10px 0 14px}.doc h2{font-family:var(--display);color:var(--t1);font-size:26px;margin:28px 0 8px}
+.doc b{color:var(--t1)}.doc code{color:var(--accent)}.doc li{margin:6px 0}.back{color:var(--accent);font-weight:800;text-decoration:none}.doc h3{color:var(--t1);font-size:19px;margin:20px 0 6px}</style></head>
+<body><div class="doc"><a class="back" href="./">‹ Lens</a>
+<h1>Send your iPhone screenshots and screen recordings to Lens</h1>
+<p>Lens on the phone is a web app, and iPhone doesn&#x27;t let web apps watch your Photos. So an Apple <b>Shortcuts</b> automation does the sending: it copies your recent screenshots and screen recordings into Lens&#x27;s inbox in Dropbox, and Lens on the PC brings them into a <b>From iPhone</b> folder in your library. Only screenshots and screen recordings go: no other photos. You need the <b>Dropbox app</b> on the iPhone (signed in), so Dropbox shows up in the Files app.</p>
+<h2>Quickest: Lens in the Share sheet</h2>
+<ol>
+<li>Shortcuts app → <b>+</b> → name it <b>Send to Lens</b>.</li>
+<li>Tap the <b>ⓘ</b> (details) → turn on <b>Show in Share Sheet</b> → set what it receives to <b>Images</b> and <b>Media</b> only.</li>
+<li>Add the action <b>Save File</b>. Tap its faded <b>File</b> and choose <b>Shortcut Input</b>; then tap the <b>›</b> next to it, turn <b>Ask Where to Save</b> off, and pick the folder <b>Dropbox › Apps › Lens screen recording app › inbox</b> (make the <code>inbox</code> folder in the Files app first if it isn&#x27;t there). It must be that folder inside the Lens app folder: Lens can&#x27;t see any other part of your Dropbox.</li>
+<li>Use it: take a screenshot → tap the preview in the corner → <b>Share</b> → scroll down past the apps to the list of actions → <b>Send to Lens</b>. Works from Photos too, and with several pictures or screen recordings at once.</li>
+<li>Put it first: at the bottom of that list tap <b>Edit Actions…</b> → tap the green <b>+</b> next to Send to Lens to add it to <b>Favorites</b>, then drag it to the top.</li>
+</ol>
+<h2>If Dropbox&#x27;s folder doesn&#x27;t show in the Files app</h2>
+<p>Dropbox&#x27;s Files view sometimes hides the <b>Apps</b> folder, and then Save File can&#x27;t reach Lens&#x27;s inbox. This version skips the Files app and sends straight to Dropbox (it never touches the rest of your Dropbox):</p>
+<ol>
+<li>In Lens on the phone: <b>Settings › Key for the Shortcut › Copy key</b>.</li>
+<li>In the shortcut, delete the <b>Save File</b> action and add, in this order: - <b>Text</b> → paste the key. - <b>Get Contents of URL</b> → URL <code>https://api.dropboxapi.com/oauth2/token</code> → tap <b>›</b>: Method <b>POST</b>, Request Body <b>Form</b>, three fields: <code>grant_type</code> = <code>refresh_token</code>, <code>refresh_token</code> = the <b>Text</b> (pick it as a variable), <code>client_id</code> = <code>em16ddw5el0dcbj</code>. - <b>Get Dictionary Value</b> → <b>Value</b> for key <code>access_token</code> in <b>Contents of URL</b>. - <b>Repeat with Each</b> item in <b>Shortcut Input</b>, and inside it: - <b>Get Contents of URL</b> → URL <code>https://content.dropboxapi.com/2/files/upload</code> → Method <b>POST</b>; Headers: <code>Authorization</code> = <code>Bearer </code> followed by the <b>Dictionary Value</b>, <code>Dropbox-API-Arg</code> = <code>{&quot;path&quot;:&quot;/inbox/iphone.png&quot;,&quot;mode&quot;:&quot;add&quot;,&quot;autorename&quot;:true}</code>, <code>Content-Type</code> = <code>application/octet-stream</code>; Request Body <b>File</b> = <b>Repeat Item</b>.</li>
+<li>Share a screenshot to it. Lens on the PC picks it up within a minute (it reads the real picture type, whatever the name).</li>
+</ol>
+<h2>One tap: Back Tap screenshot</h2>
+<p>A second shortcut that takes the screenshot and sends it in one go: Shortcuts → <b>+</b> → name it <b>Screenshot to Lens</b> → actions <b>Take Screenshot</b>, then <b>Save File</b> (same folder as above; add <b>Save to Photo Album</b> too if you also want it in Photos). Then Settings → <b>Accessibility</b> → <b>Touch</b> → <b>Back Tap</b> → <b>Double Tap</b> → <b>Screenshot to Lens</b>. Double-tap the back of the phone and the screenshot is on its way to your PC.</p>
+<h2>Automatic: the last day&#x27;s screenshots and recordings</h2>
+<p>Shortcuts app → <b>+</b> → name it <b>Send recent to Lens</b>. Add these actions:</p>
+<ol>
+<li><b>Find Photos</b> → <i>Add Filter</i> → <b>Is a Screenshot</b> is <b>true</b>; <i>Add Filter</i> → <b>Date Taken</b> is <b>in the last 1 day</b>.</li>
+<li><b>Save File</b> → turn <b>Ask Where to Save</b> off → choose the folder <b>Dropbox › Apps › Lens screen recording app › inbox</b>. (If there&#x27;s no <code>inbox</code> folder yet, make it in the Files app first.) Turn <b>Overwrite If File Exists</b> on.</li>
+<li><b>Find Photos</b> → <i>Add Filter</i> → <b>Album</b> is <b>Screen Recordings</b>; <i>Add Filter</i> → <b>Date Taken</b> is <b>in the last 1 day</b>.</li>
+<li><b>Save File</b> again, same folder as step 2.</li>
+</ol>
+<p>Run it once by tapping it, and allow access to Photos and Files when asked. Sending the same screenshot twice is fine: Lens on the PC skips anything it already has.</p>
+<h3>Make it run by itself</h3>
+<p>Shortcuts app → <b>Automation</b> → <b>+</b> → <b>New Automation</b>:</p>
+<ul>
+<li><b>Wi-Fi</b> → choose your home network → <b>Run Immediately</b> → shortcut <b>Send recent to Lens</b>.</li>
+<li>Optionally also <b>Charger</b> → <i>Is Connected</i> → <b>Run Immediately</b> → <b>Send recent to Lens</b>.</li>
+</ul>
+<p>These run silently and only on your home Wi-Fi or while charging, so they don&#x27;t use mobile data.</p>
+<h2>Notes to check on the phone</h2>
+<ul>
+<li>The names of filters and albums above are Apple&#x27;s and can shift between iOS versions; pick the closest match.</li>
+<li>HEIC screenshots aren&#x27;t a thing (iPhone saves screenshots as PNG). Screen recordings are MOV files; Lens saves them as</li>
+<p>  MP4, which Windows plays.</p>
+<li>The <b>Send</b> button (arrow) at the top of Lens on the phone sends anything you pick by hand, any time.</li>
+</ul>
+</div></body></html>

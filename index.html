@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lens">
+<meta name="theme-color" content="#0A0B0D">
+<meta name="referrer" content="no-referrer">
+<title>Lens</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+
+<!-- Signed out -->
+<section id="welcome" class="screen" hidden>
+  <div class="welcome">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1>Lens</h1>
+    <p class="lead">Your PC captures and clips, on your phone.</p>
+    <button id="signIn" class="primary big">Connect Dropbox</button>
+    <p class="fine">Lens only sees its own folder in your Dropbox. Your password goes to Dropbox, never to Lens.</p>
+    <details class="codeLogin">
+      <summary>Sign-in didn't come back?</summary>
+      <p class="fine">Get a code from Dropbox instead, then paste it here.</p>
+      <button id="getCode" class="quiet">Get a code</button>
+      <div class="row"><input id="codeBox" placeholder="Paste the code" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="useCode" class="primary">Go</button></div>
+    </details>
+    <p id="installHint" class="fine hint" hidden>Tip: tap <b>Share</b> then <b>Add to Home Screen</b> to use Lens like an app.</p>
+  </div>
+</section>
+
+<!-- Library -->
+<section id="library" class="screen" hidden>
+  <header class="top">
+    <div class="titleRow">
+      <h1>Lens</h1>
+      <div class="actions">
+        <button id="sendBtn" class="icon" aria-label="Send to Lens"><svg><use href="#i-up"/></svg></button>
+        <button id="settingsBtn" class="icon" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+    <div class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search names and the text in screenshots" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div id="chips" class="chips"></div>
+  </header>
+  <div id="status" class="status"></div>
+  <main id="grid" class="grid"></main>
+  <div id="empty" class="empty" hidden></div>
+  <input id="filePick" type="file" accept="image/*,video/*" multiple hidden>
+</section>
+
+<!-- Viewer -->
+<section id="viewer" class="viewer" hidden>
+  <div class="vtop">
+    <button id="vClose" class="icon light" aria-label="Close"><svg><use href="#i-down"/></svg></button>
+    <div class="vtitle"><b id="vApp"></b><span id="vMeta"></span></div>
+    <button id="vMore" class="icon light" aria-label="Details"><svg><use href="#i-info"/></svg></button>
+  </div>
+  <div id="stage" class="stage"></div>
+  <div id="vInfo" class="vinfo" hidden></div>
+  <div class="vbar">
+    <button id="vShare" class="vbtn"><svg><use href="#i-share"/></svg><span>Share</span></button>
+    <button id="vOrig" class="vbtn"><svg><use href="#i-hd"/></svg><span>Original</span></button>
+    <button id="vDel" class="vbtn danger"><svg><use href="#i-trash"/></svg><span>Delete</span></button>
+  </div>
+</section>
+
+<!-- Sheets -->
+<section id="docView" class="docview" hidden>
+  <div class="dvbar">
+    <button id="dvClose" class="icon light" aria-label="Close"><svg><use href="#i-down"/></svg></button>
+    <b id="dvTitle"></b>
+    <button id="dvShare" class="icon light" aria-label="Share"><svg><use href="#i-share"/></svg></button>
+  </div>
+  <iframe id="dvFrame" title="Document" sandbox="allow-same-origin allow-popups"></iframe>
+</section>
+
+<div id="sheet" class="sheetWrap" hidden><div class="sheet" id="sheetBody"></div></div>
+<div id="toast" class="toast"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14V3.5m0 0L8 7.5m4-4l4 4M7 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hd" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9v6M7 12h3.5M10.5 9v6M14 9v6h1.5a3 3 0 000-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+<script src="dropbox.js?v=7"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
